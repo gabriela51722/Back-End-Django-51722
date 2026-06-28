@@ -1,0 +1,11 @@
+from django.db.models.signals import post_save
+from django.contrib.auth.models import User
+from django.dispatch import receiver
+from .models import Profil
+from .tasks import wyslij_powiadomienie
+
+@receiver(post_save, sender=User)
+def stworz_profil_uzytkownika(sender, instance, created, **kwargs):
+    if created:
+        Profil.objects.create(user=instance)
+        wyslij_powiadomienie.delay(instance.email, instance.username)
