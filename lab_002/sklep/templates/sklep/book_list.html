@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Księgarnia</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; max-width: 900px; margin: 30px auto; padding: 0 20px; background: #f8f9fa; color: #000000; }
+        .container { display: flex; gap: 30px; }
+        .main-panel { flex: 2; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .side-panel { flex: 1; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); height: fit-content; }
+        input[type="text"], input[type="number"], select { width: 100%; padding: 8px; margin: 6px 0 14px 0; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
+        .btn { display: inline-block; padding: 8px 12px; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; text-decoration: none; text-align: center; }
+        .btn-primary { background: #f8bcf5; color: white; }
+        .btn-success { background: #f8bcf5; color: white; width: 100%; }
+        .btn-danger { background: #dc3545; color: white; font-size: 0.85em; padding: 4px 8px; }
+        .btn-warning { background: #ffc107; color: #000000; font-size: 0.85em; padding: 4px 8px; margin-right: 5px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #dee2e6; }
+        th { background-color: #f1f3f5; color: #000000; }
+        .search-box { display: flex; gap: 10px; margin-bottom: 20px; }
+        .badge { padding: 3px 6px; border-radius: 4px; font-size: 0.8em; font-weight: bold; }
+        .badge-ok { background: #ffffff; color: #f8bcf5; }
+        .badge-no { background: #fce4d6; color: #c65911; }
+    </style>
+</head>
+<body>
+
+    <h1>Sklep - bookstore</h1>
+    <hr style="border: 0; border-top: 1px solid #ccc; margin-bottom: 20px;">
+
+    <div class="container">
+        <div class="main-panel">
+            <form method="GET" class="search-box">
+                <input type="text" name="search" value="{{ search_query }}" placeholder="Szukaj po tytule lub autorze..." style="margin:0;">
+                <button type="submit" class="btn btn-primary">Szukaj</button>
+                {% if search_query %}
+                    <a href="{% url 'book_list' %}" class="btn" style="background:#6c757d; color:white;">Reset</a>
+                {% endif %}
+            </form>
+
+            <h3>Lista Książek</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tytuł</th>
+                        <th>Autor</th>
+                        <th>Rok</th>
+                        <th>Status</th>
+                        <th>Akcje</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for book in books %}
+                    <tr>
+                        <td><strong>{{ book.title }}</strong></td>
+                        <td>{{ book.author }}</td>
+                        <td>{{ book.published_year }}</td>
+                        <td>
+                            {% if book.is_available %}
+                                <span class="badge badge-ok">Dostępna</span>
+                            {% else %}
+                                <span class="badge badge-no">Wypożyczona</span>
+                            </p>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'book_edit' book.id %}" class="btn btn-warning">Edytuj</a>
+                            <a href="{% url 'book_delete' book.id %}" class="btn btn-danger">Usuń</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" style="text-align: center; color: #888;">Brak książek w bazie danych.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="side-panel">
+            <h3>{% if editing_book %}Edytuj Książkę{% else %}Dodaj Książkę{% endif %}</h3>
+            <form method="POST">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button type="submit" class="btn btn-success">
+                    {% if editing_book %}Zapisz zmiany{% else %}Dodaj do bazy{% endif %}
+                </button>
+                {% if editing_book %}
+                    <a href="{% url 'book_list' %}" class="btn" style="background:#6c757d; color:white; width:92%; margin-top:10px; display:block;">Anuluj edycję</a>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+
+</body>
+</html>
